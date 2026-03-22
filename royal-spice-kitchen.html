@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Royal Spice Kitchen</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+tailwind.config = {
+  darkMode: "class",
+  theme: {
+    extend: {
+      colors: {
+        "primary-container": "#ff6b35",
+        "secondary": "#c6c6c7",
+        "surface-container-low": "#1c1b1b",
+        "outline-variant": "#594139",
+        "primary": "#ffb59d",
+        "on-background": "#e5e2e1",
+        "on-primary-container": "#5f1900",
+        "on-surface": "#e5e2e1",
+        "on-surface-variant": "#e1bfb5",
+        "surface-container-highest": "#353535",
+        "on-secondary": "#2f3131",
+        "error": "#ffb4ab",
+        "on-primary": "#5d1900",
+        "surface": "#131313",
+        "outline": "#a98a80",
+        "surface-container": "#20201f",
+        "background": "#131313",
+        "surface-container-high": "#2a2a2a",
+        "surface-container-lowest": "#0e0e0e",
+        "tertiary-container": "#00a7cb",
+        "on-tertiary": "#003543",
+      },
+      fontFamily: {
+        "headline": ["Noto Serif"],
+        "body": ["Inter"],
+      },
+    },
+  },
+}
+</script>
+<style>
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .glass-card { background: rgba(53,53,53,0.4); backdrop-filter: blur(20px); border-top: 1px solid rgba(225,191,181,0.1); border-left: 1px solid rgba(225,191,181,0.1); }
+  .custom-scrollbar::-webkit-scrollbar { width: 0px; height: 0px; }
+  body { min-height: 100dvh; }
+  .cart-slide { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.4,0,0.2,1); }
+  .cart-slide.open { transform: translateX(0); }
+  .overlay { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .overlay.open { opacity: 1; pointer-events: all; }
+  .confirm-screen { display: none; }
+  .confirm-screen.show { display: flex; }
+  @keyframes pop { 0%{transform:scale(0.8);opacity:0} 70%{transform:scale(1.1)} 100%{transform:scale(1);opacity:1} }
+  .pop-in { animation: pop 0.5s ease forwards; }
+</style>
+</head>
+<body class="bg-background text-on-surface font-body">
+
+<!-- HEADER -->
+<header class="fixed top-0 w-full z-50 bg-gradient-to-b from-[#131313] to-transparent">
+  <div class="flex justify-between items-center px-6 py-4">
+    <div class="flex gap-3 items-center">
+      <span class="text-2xl">🍛</span>
+    </div>
+    <h1 class="text-[#FF6B35] font-['Noto_Serif'] font-bold text-xl italic">Royal Spice Kitchen</h1>
+    <button onclick="toggleCart()" class="text-[#FF6B35] relative">
+      <span class="material-symbols-outlined">shopping_bag</span>
+      <span id="cart-badge" class="hidden absolute -top-1 -right-1 bg-[#ffb59d] text-[#5d1900] text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="pt-24 pb-32 px-4 max-w-6xl mx-auto">
+  <!-- Hero -->
+  <section class="mb-10 text-center py-8">
+    <span class="text-[#ffb59d] text-xs tracking-widest uppercase">The Curator's Selection</span>
+    <h2 class="font-['Noto_Serif'] text-5xl font-bold text-white mt-2 mb-3">Our Menu</h2>
+    <p class="text-[#e1bfb5] text-sm">Authentic flavors crafted with royal recipes</p>
+    <div class="flex justify-center gap-4 mt-4 text-xs text-[#e1bfb5]">
+      <span>⏰ Open until 11 PM</span>
+      <span>⭐ 4.8 (2.1k reviews)</span>
+      <span>🚴 30 min delivery</span>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <div class="relative mb-8">
+    <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[#e1bfb5]">search</span>
+    <input id="search-input" oninput="filterMenu()" class="w-full bg-[#0e0e0e] rounded-full py-3 pl-12 pr-6 text-white placeholder:text-[#e1bfb5]/50 focus:outline-none focus:ring-1 focus:ring-[#FF6B35]/50" placeholder="Search culinary wonders..." type="text"/>
+  </div>
+
+  <!-- Category Tabs -->
+  <nav class="flex overflow-x-auto gap-3 mb-10 pb-2 custom-scrollbar sticky top-16 z-40 bg-[#131313]/90 backdrop-blur-md -mx-4 px-4">
+    <button onclick="filterCategory('all')" class="category-btn active px-6 py-2 rounded-full bg-[#ff6b35] text-[#5f1900] font-semibold whitespace-nowrap text-sm">All</button>
+    <button onclick="filterCategory('starter')" class="category-btn px-6 py-2 rounded-full bg-[#2a2a2a] text-[#e1bfb5] font-medium whitespace-nowrap text-sm hover:bg-[#353535]">Starters</button>
+    <button onclick="filterCategory('main')" class="category-btn px-6 py-2 rounded-full bg-[#2a2a2a] text-[#e1bfb5] font-medium whitespace-nowrap text-sm hover:bg-[#353535]">Main Course</button>
+    <button onclick="filterCategory('bread')" class="category-btn px-6 py-2 rounded-full bg-[#2a2a2a] text-[#e1bfb5] font-medium whitespace-nowrap text-sm hover:bg-[#353535]">Breads</button>
+    <button onclick="filterCategory('drink')" class="category-btn px-6 py-2 rounded-full bg-[#2a2a2a] text-[#e1bfb5] font-medium whitespace-nowrap text-sm hover:bg-[#353535]">Drinks</button>
+    <button onclick="filterCategory('dessert')" class="category-btn px-6 py-2 rounded-full bg-[#2a2a2a] text-[#e1bfb5] font-medium whitespace-nowrap text-sm hover:bg-[#353535]">Desserts</button>
+  </nav>
+
+  <!-- Menu Grid -->
+  <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+</main>
+
+<!-- CART OVERLAY -->
+<div id="overlay" onclick="toggleCart()" class="overlay fixed inset-0 bg-black/60 z-50"></div>
+
+<!-- CART PANEL -->
+<div id="cart-panel" class="cart-slide fixed top-0 right-0 h-full w-full max-w-sm bg-[#1c1b1b] z-50 flex flex-col shadow-2xl">
+  <div class="flex justify-between items-center px-6 py-5 border-b border-[#594139]">
+    <h2 class="font-['Noto_Serif'] text-xl font-bold text-white">Your Order</h2>
+    <button onclick="toggleCart()" class="text-[#e1bfb5] hover:text-white">
+      <span class="material-symbols-outlined">close</span>
+    </button>
+  </div>
+  <div id="cart-items" class="flex-1 overflow-y-auto px-6 py-4 space-y-4"></div>
+  <div id="cart-footer" class="px-6 pb-8 pt-4 border-t border-[#594139] space-y-3">
+    <div class="space-y-2 text-sm text-[#e1bfb5]">
+      <div class="flex justify-between"><span>Subtotal</span><span id="subtotal">₹0</span></div>
+      <div class="flex justify-between"><span>Taxes (5%)</span><span id="taxes">₹0</span></div>
+      <div class="flex justify-between"><span>Delivery Fee</span><span id="delivery">₹40</span></div>
+      <div class="flex justify-between text-white font-bold text-base pt-2 border-t border-[#594139]">
+        <span>Total</span><span id="total">₹0</span>
+      </div>
+    </div>
+    <button onclick="placeOrder()" class="w-full bg-[#ff6b35] text-[#5f1900] font-bold py-4 rounded-full text-sm hover:opacity-90 active:scale-95 transition-all">Place Order 🎉</button>
+    <button onclick="cancelOrder()" class="w-full bg-[#353535] text-[#e1bfb5] font-medium py-3 rounded-full text-sm hover:bg-[#2a2a2a] active:scale-95 transition-all">Cancel Order ❌</button>
+  </div>
+  <div id="empty-cart" class="flex-1 flex flex-col items-center justify-center text-[#e1bfb5] gap-3">
+    <span class="material-symbols-outlined text-5xl">shopping_bag</span>
+    <p class="text-sm">Your cart is empty</p>
+    <p class="text-xs opacity-60">Add some delicious items!</p>
+  </div>
+</div>
+
+<!-- ORDER CONFIRMATION -->
+<div id="confirm-screen" class="confirm-screen fixed inset-0 bg-[#131313] z-[100] flex-col items-center justify-center text-center px-8">
+  <div class="pop-in space-y-6">
+    <div class="text-8xl">✅</div>
+    <h2 class="font-['Noto_Serif'] text-3xl font-bold text-white">Order Placed!</h2>
+    <p class="text-[#e1bfb5]">Your royal feast is being prepared 👨‍🍳</p>
+    <div class="bg-[#20201f] rounded-2xl px-8 py-5 space-y-2">
+      <p class="text-xs text-[#e1bfb5] uppercase tracking-widest">Order ID</p>
+      <p id="order-id" class="text-[#ff6b35] font-bold text-lg">#RSK00000</p>
+      <p class="text-xs text-[#e1bfb5] mt-3">⏰ Estimated delivery: <span class="text-white font-semibold">30 minutes</span></p>
+    </div>
+    <div id="confirm-total" class="text-2xl font-bold text-white"></div>
+    <button onclick="closeConfirm()" class="bg-[#ff6b35] text-[#5f1900] font-bold px-10 py-4 rounded-full text-sm hover:opacity-90 active:scale-95 transition-all">Continue Shopping 🍽️</button>
+  </div>
+</div>
+
+<script>
+const menuItems = [
+  { id:1, name:"Paneer Tikka", price:425, category:"starter", veg:true, spice:"Medium", desc:"Hand-pressed cottage cheese marinated in hung curd, Kashmiri chilies, and secret royal spices.", img:"https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=400&q=80" },
+  { id:2, name:"Butter Chicken", price:595, category:"main", veg:false, spice:"Mild", desc:"Tandoor-grilled chicken simmered in a velvet-smooth tomato and cashew nut gravy, finished with butter.", img:"https://images.unsplash.com/photo-1588166524941-3bf61a9c41db?w=400&q=80" },
+  { id:3, name:"Lucknowi Biryani", price:625, category:"main", veg:false, spice:"Spicy", desc:"Slow-cooked Basmati rice layered with tender lamb and aromatic saffron-infused yakhni.", img:"https://images.unsplash.com/photo-1563379091339-03246963d51e?w=400&q=80" },
+  { id:4, name:"Garlic Naan", price:95, category:"bread", veg:true, spice:"None", desc:"Hand-stretched clay oven bread topped with minced garlic, fresh coriander and white butter.", img:"https://images.unsplash.com/photo-1574672280600-4accfa5b6f98?w=400&q=80" },
+  { id:5, name:"Royal Dal Makhani", price:385, category:"main", veg:true, spice:"Mild", desc:"Black lentils slow-cooked for 24 hours on charcoal fire, finished with home-churned butter.", img:"https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&q=80" },
+  { id:6, name:"Malai Kofta", price:445, category:"main", veg:true, spice:"Mild", desc:"Melt-in-mouth potato and paneer dumplings in a rich, creamy cashew and tomato gravy.", img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400&q=80" },
+  { id:7, name:"Seekh Kebab", price:495, category:"starter", veg:false, spice:"Medium", desc:"Minced lamb skewers blended with herbs and spices, grilled in a royal tandoor.", img:"https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400&q=80" },
+  { id:8, name:"Mango Lassi", price:145, category:"drink", veg:true, spice:"None", desc:"Chilled Alphonso mango blended with creamy yogurt and a hint of cardamom.", img:"https://images.unsplash.com/photo-1571805529673-0f56b922b359?w=400&q=80" },
+  { id:9, name:"Gulab Jamun", price:195, category:"dessert", veg:true, spice:"None", desc:"Soft milk-solid dumplings soaked in rose-infused sugar syrup, served warm.", img:"https://images.unsplash.com/photo-1666452990977-0dc8eb36db8b?w=400&q=80" },
+  { id:10, name:"Tandoori Roti", price:55, category:"bread", veg:true, spice:"None", desc:"Whole wheat flatbread baked fresh in a traditional clay tandoor oven.", img:"https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&q=80" },
+  { id:11, name:"Kadai Chicken", price:545, category:"main", veg:false, spice:"Spicy", desc:"Chicken cooked in a traditional iron wok with bold spices, capsicum, and tomatoes.", img:"https://images.unsplash.com/photo-1603894584373-5ac82b2ae398?w=400&q=80" },
+  { id:12, name:"Kheer", price:175, category:"dessert", veg:true, spice:"None", desc:"Slow-simmered rice pudding with saffron, cardamom, and garnished with pistachios.", img:"https://images.unsplash.com/photo-1666452990977-0dc8eb36db8b?w=400&q=80" },
+];
+
+let cart = {};
+let currentFilter = 'all';
+let searchQuery = '';
+
+function renderMenu() {
+  const grid = document.getElementById('menu-grid');
+  const filtered = menuItems.filter(item => {
+    const matchCat = currentFilter === 'all' || item.category === currentFilter;
+    const matchSearch = item.name.toLowerCase().includes(searchQuery) || item.desc.toLowerCase().includes(searchQuery);
+    return matchCat && matchSearch;
+  });
+  grid.innerHTML = filtered.map(item => `
+    <div class="glass-card rounded-[2rem] overflow-hidden group hover:-translate-y-1 transition-all duration-500">
+      <div class="relative h-56 overflow-hidden">
+        <img class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" src="${item.img}" alt="${item.name}" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=80'"/>
+        <div class="absolute top-3 left-3 flex gap-2">
+          <span class="bg-black/60 backdrop-blur-md px-3 py-1 rounded-full flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-white">
+            <span class="h-2 w-2 rounded-full ${item.veg ? 'bg-green-500' : 'bg-red-500'}"></span>${item.veg ? 'Veg' : 'Non-Veg'}
+          </span>
+        </div>
+        ${item.spice !== 'None' ? `<div class="absolute top-3 right-3"><span class="bg-[#00a7cb] text-[#003543] text-[10px] font-bold px-2 py-1 rounded-full">${item.spice}</span></div>` : ''}
+      </div>
+      <div class="p-6 space-y-3">
+        <div class="flex justify-between items-start">
+          <h3 class="font-['Noto_Serif'] text-xl font-bold text-white group-hover:text-[#ffb59d] transition-colors">${item.name}</h3>
+          <span class="text-[#ff6b35] font-bold text-lg">₹${item.price}</span>
+        </div>
+        <p class="text-[#e1bfb5] text-xs leading-relaxed line-clamp-2">${item.desc}</p>
+        <div class="flex items-center justify-between pt-2">
+          <div class="flex items-center bg-[#0e0e0e] rounded-full px-3 py-2 gap-3">
+            <button onclick="updateQty(${item.id},-1)" class="text-[#e1bfb5] hover:text-[#ff6b35] transition-colors">
+              <span class="material-symbols-outlined text-base">remove</span>
+            </button>
+            <span id="qty-${item.id}" class="font-bold text-sm text-white w-4 text-center">${cart[item.id]?.qty || 0}</span>
+            <button onclick="updateQty(${item.id},1)" class="text-[#e1bfb5] hover:text-[#ff6b35] transition-colors">
+              <span class="material-symbols-outlined text-base">add</span>
+            </button>
+          </div>
+          <button onclick="addToCart(${item.id})" class="bg-gradient-to-r from-[#ffb59d] to-[#ff6b35] text-[#5d1900] font-bold px-5 py-2.5 rounded-full text-xs hover:opacity-90 active:scale-95 transition-all shadow-lg">
+            Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function addToCart(id) {
+  const item = menuItems.find(i => i.id === id);
+  if (!cart[id]) cart[id] = { ...item, qty: 0 };
+  cart[id].qty++;
+  updateCartUI();
+  renderMenu();
+}
+
+function updateQty(id, delta) {
+  const item = menuItems.find(i => i.id === id);
+  if (!cart[id]) cart[id] = { ...item, qty: 0 };
+  cart[id].qty = Math.max(0, cart[id].qty + delta);
+  if (cart[id].qty === 0) delete cart[id];
+  updateCartUI();
+  renderMenu();
+}
+
+function updateCartUI() {
+  const items = Object.values(cart);
+  const badge = document.getElementById('cart-badge');
+  const totalQty = items.reduce((s, i) => s + i.qty, 0);
+  if (totalQty > 0) {
+    badge.classList.remove('hidden');
+    badge.classList.add('flex');
+    badge.textContent = totalQty;
+  } else {
+    badge.classList.add('hidden');
+    badge.classList.remove('flex');
+  }
+
+  const cartItemsEl = document.getElementById('cart-items');
+  const emptyCart = document.getElementById('empty-cart');
+  const cartFooter = document.getElementById('cart-footer');
+
+  if (items.length === 0) {
+    cartItemsEl.classList.add('hidden');
+    cartFooter.classList.add('hidden');
+    emptyCart.classList.remove('hidden');
+    return;
+  }
+
+  emptyCart.classList.add('hidden');
+  cartItemsEl.classList.remove('hidden');
+  cartFooter.classList.remove('hidden');
+
+  cartItemsEl.innerHTML = items.map(item => `
+    <div class="flex gap-3 items-center bg-[#20201f] rounded-2xl p-3">
+      <img src="${item.img}" class="w-14 h-14 rounded-xl object-cover" onerror="this.src='https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=100&q=80'"/>
+      <div class="flex-1">
+        <p class="text-white font-semibold text-sm">${item.name}</p>
+        <p class="text-[#ff6b35] text-xs font-bold">₹${item.price} × ${item.qty}</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="flex items-center bg-[#0e0e0e] rounded-full px-2 py-1 gap-2">
+          <button onclick="updateQty(${item.id},-1)" class="text-[#e1bfb5] hover:text-[#ff6b35]">
+            <span class="material-symbols-outlined text-sm">remove</span>
+          </button>
+          <span class="text-white text-xs font-bold">${item.qty}</span>
+          <button onclick="updateQty(${item.id},1)" class="text-[#e1bfb5] hover:text-[#ff6b35]">
+            <span class="material-symbols-outlined text-sm">add</span>
+          </button>
+        </div>
+        <button onclick="updateQty(${item.id}, -${item.qty})" class="text-red-400 hover:text-red-300">
+          <span class="material-symbols-outlined text-base">cancel</span>
+        </button>
+      </div>
+    </div>
+  `).join('');
+
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const taxes = Math.round(subtotal * 0.05);
+  const delivery = subtotal > 500 ? 0 : 40;
+  const total = subtotal + taxes + delivery;
+
+  document.getElementById('subtotal').textContent = '₹' + subtotal;
+  document.getElementById('taxes').textContent = '₹' + taxes;
+  document.getElementById('delivery').textContent = delivery === 0 ? 'FREE 🎉' : '₹' + delivery;
+  document.getElementById('total').textContent = '₹' + total;
+}
+
+function toggleCart() {
+  const panel = document.getElementById('cart-panel');
+  const overlay = document.getElementById('overlay');
+  panel.classList.toggle('open');
+  overlay.classList.toggle('open');
+}
+
+function cancelOrder() {
+  cart = {};
+  updateCartUI();
+  toggleCart();
+  renderMenu();
+}
+
+function placeOrder() {
+  const items = Object.values(cart);
+  if (items.length === 0) return;
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
+  const taxes = Math.round(subtotal * 0.05);
+  const delivery = subtotal > 500 ? 0 : 40;
+  const total = subtotal + taxes + delivery;
+  const orderId = '#RSK' + Math.floor(10000 + Math.random() * 90000);
+  document.getElementById('order-id').textContent = orderId;
+  document.getElementById('confirm-total').textContent = 'Total Paid: ₹' + total;
+  document.getElementById('confirm-screen').classList.add('show');
+  const panel = document.getElementById('cart-panel');
+  const overlay = document.getElementById('overlay');
+  panel.classList.remove('open');
+  overlay.classList.remove('open');
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-screen').classList.remove('show');
+  cart = {};
+  updateCartUI();
+  renderMenu();
+}
+
+function filterCategory(cat) {
+  currentFilter = cat;
+  document.querySelectorAll('.category-btn').forEach(btn => {
+    btn.classList.remove('bg-[#ff6b35]', 'text-[#5f1900]');
+    btn.classList.add('bg-[#2a2a2a]', 'text-[#e1bfb5]');
+  });
+  event.target.classList.add('bg-[#ff6b35]', 'text-[#5f1900]');
+  event.target.classList.remove('bg-[#2a2a2a]', 'text-[#e1bfb5]');
+  renderMenu();
+}
+
+function filterMenu() {
+  searchQuery = document.getElementById('search-input').value.toLowerCase();
+  renderMenu();
+}
+
+// Init
+renderMenu();
+updateCartUI();
+</script>
+</body>
+</html>
